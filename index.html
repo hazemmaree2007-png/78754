@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إهداء خاص لخالتي الغالية</title>
+    <style>
+        :root {
+            --glow-color: #e0aaff; /* بنفسجي نيون فخم */
+            --accent-color: #c77dff;
+            --bg-color: #0d0b14;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        /* خلفية الجزيئات المتحركة */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .main-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 650px;
+            padding: 20px;
+            text-align: center;
+        }
+        /* شاشة القفل */
+        .vault-container {
+            transition: all 0.8s ease;
+        }
+        .vault-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+        .vault-input {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid var(--glow-color);
+            padding: 14px 25px;
+            color: #fff;
+            font-size: 1.2rem;
+            text-align: center;
+            border-radius: 50px;
+            outline: none;
+            box-shadow: 0 0 15px rgba(199, 125, 255, 0.2);
+            transition: 0.3s;
+            width: 80%;
+            max-width: 350px;
+        }
+        .vault-input:focus {
+            box-shadow: 0 0 25px rgba(199, 125, 255, 0.4);
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .vault-btn {
+            background: linear-gradient(45deg, var(--glow-color), var(--accent-color));
+            color: #120c1f;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 0 20px rgba(199, 125, 255, 0.4);
+            transition: 0.3s ease;
+        }
+        .vault-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 35px var(--glow-color);
+        }
+        /* شاشة الرسالة والاعتذار */
+        .secret-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+        .poem-box {
+            background: rgba(20, 15, 30, 0.6);
+            border: 1px solid rgba(199, 125, 255, 0.2);
+            padding: 40px 30px;
+            border-radius: 24px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+        .poem-line {
+            font-size: 1.6rem;
+            margin: 20px 0;
+            font-weight: bold;
+            line-height: 1.8;
+            min-height: 45px;
+        }
+        .highlight {
+            color: #ffb7ff;
+            text-shadow: 0 0 20px var(--glow-color);
+        }
+        .footer-msg {
+            font-size: 1.2rem;
+            margin-top: 40px;
+            color: #b3b3b3;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+            line-height: 1.6;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- جزيئات الخلفية البنفسجية المتحركة -->
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="main-container">
+        <!-- شاشة القفل -->
+        <div class="vault-container" id="lockScreen">
+            <h2 class="vault-title">أدخلي مفتاح الأمان لفتح رسالة ابنكِ</h2>
+            <input type="password" id="vaultKey" class="vault-input" placeholder="اكتبي اسمكِ الغالي هنا...">
+            <br>
+            <button class="vault-btn" onclick="unlockVault()">فتح الرسالة ✉️</button>
+        </div>
+
+        <!-- شاشة الإهداء والاعتذار -->
+        <div class="secret-content" id="secretScreen">
+            <div class="poem-box">
+                <div class="poem-line" id="line1"></div>
+                <div class="poem-line" id="line2"></div>
+                <div class="poem-line" id="line3"></div>
+                <div class="footer-msg" id="finalMsg">
+                    خالتي الغالية إيمان، أنتِ بمقام أمي وسند لي. أعتذر منكِ عن أي تقصير أو سوء تفاهم، فمكانتكِ في قلبي أكبر من أي عتاب، ورضاكِ هو كل ما أتمناه. حفظكِ الله لي ودمتِ بنقاء قلبكِ. ❤️
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // إعداد الجزيئات الخلفية الهادئة
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedY = Math.random() * 0.6 + 0.2;
+                this.alpha = Math.random() * 0.4 + 0.1;
+            }
+            update() {
+                this.y -= this.speedY;
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(199, 125, 255, ${this.alpha})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        initParticles();
+        animateParticles();
+
+        // تأثير الآلة الكاتبة الذكي لظهور الشعر
+        function typeWriter(text, elementId, speed, callback) {
+            let i = 0;
+            const elem = document.getElementById(elementId);
+            elem.innerHTML = "";
+            function type() {
+                if (i < text.length) {
+                    // تلوين اسم إيمان تلقائياً عند ظهوره
+                    if (text.substring(i, i + 7) === '"إِيمَانُ"') {
+                        elem.innerHTML += `<span class="highlight">"إِيمَانُ"</span>`;
+                        i += 7;
+                    } else {
+                        elem.innerHTML += text.charAt(i);
+                        i++;
+                    }
+                    setTimeout(type, speed);
+                } else if (callback) {
+                    callback();
+                }
+            }
+            type();
+        }
+
+        // دالة فك التشفير وفتح الرسالة
+        function unlockVault() {
+            const key = document.getElementById('vaultKey').value.trim().toLowerCase();
+            
+            // كلمات السر المقبولة: إيمان، ايمان، eman
+            if (key === 'إيمان' || key === 'ايمان' || key === 'eman') { 
+                document.getElementById('lockScreen').style.opacity = '0';
+                
+                setTimeout(() => {
+                    document.getElementById('lockScreen').style.display = 'none';
+                    const secret = document.getElementById('secretScreen');
+                    secret.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        secret.style.opacity = '1';
+                        // تسلسل ظهور الأبيات
+                        typeWriter("يَا خَالَتِي \"إِيمَانُ\" يَا نَبْعَ الصَّفَا..", "line1", 70, () => {
+                            setTimeout(() => {
+                                typeWriter("مَعْذِرَةً مِثْلُكِ مَنْ يَعْفُو وَيَصْفَحَا..", "line2", 70, () => {
+                                    setTimeout(() => {
+                                        typeWriter("أَنْتِ بِمَقَامِ أُمِّي وَقَدْرُكِ شَامِخٌ فِي القَلْبِ.", "line3", 70, () => {
+                                            setTimeout(() => {
+                                                document.getElementById('finalMsg').style.opacity = '1';
+                                            }, 500);
+                                        });
+                                    }, 500);
+                                });
+                            }, 500);
+                        });
+                    }, 200);
+                }, 800);
+            } else {
+                alert('الاسم غير متطابق، يرجى المحاولة مرة أخرى بقبول العذر..');
+            }
+        }
+    </script>
+</body>
+</html>
